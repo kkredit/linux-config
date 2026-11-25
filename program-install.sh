@@ -888,6 +888,74 @@ function install_tlaplus {
 		-o ~/bin/lib/tla2tools.jar
 }
 
+# Godot editor plus its export templates, pinned to the version ../untitled
+# targets (override with GODOT_VERSION), and the Node/pnpm tooling it runs with.
+# Downloads are checked against the release's SHA512-SUMS.txt.
+function install_gamedev {
+	local VER=${GODOT_VERSION:-4.7.2}
+	local BASE="https://github.com/godotengine/godot/releases/download/${VER}-stable"
+	local EDITOR TPL_DIR GODOT_TMP GODOT_STATUS
+	if $MAC; then
+		EDITOR="Godot_v${VER}-stable_macos.universal.zip"
+		TPL_DIR="$HOME/Library/Application Support/Godot/export_templates/${VER}.stable"
+	else
+		case $(uname -m) in
+		x86_64) EDITOR="Godot_v${VER}-stable_linux.x86_64.zip" ;;
+		aarch64 | arm64) EDITOR="Godot_v${VER}-stable_linux.arm64.zip" ;;
+		*)
+			echo "No Godot build is published for $(uname -m)" >&2
+			return 1
+			;;
+		esac
+		TPL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/${VER}.stable"
+	fi
+
+	GODOT_TMP=$(mktemp -d)
+	(
+		set -e
+		cd "$GODOT_TMP"
+		curl -fsSLO "$BASE/SHA512-SUMS.txt"
+
+		echo "==> Installing Godot $VER..."
+		curl -fL -O "$BASE/$EDITOR"
+		grep " $EDITOR\$" SHA512-SUMS.txt | shasum -a 512 -c -
+		mkdir editor
+		unzip -q "$EDITOR" -d editor
+		if $MAC; then
+			rm -rf /Applications/Godot.app
+			mv editor/Godot.app /Applications/
+		else
+			mkdir -p ~/bin
+			install -m 755 editor/Godot_v"${VER}"-stable_linux.* ~/bin/godot
+		fi
+
+		if [ -f "$TPL_DIR/version.txt" ]; then
+			echo "==> Godot $VER export templates already installed"
+		else
+			echo "==> Installing Godot $VER export templates (~1.3 GB)..."
+			local TPL="Godot_v${VER}-stable_export_templates.tpz"
+			curl -fL -O "$BASE/$TPL"
+			grep " $TPL\$" SHA512-SUMS.txt | shasum -a 512 -c -
+			unzip -q "$TPL" -d tpl
+			mkdir -p "$(dirname "$TPL_DIR")"
+			rm -rf "$TPL_DIR"
+			mv tpl/templates "$TPL_DIR"
+		fi
+	)
+	GODOT_STATUS=$?
+	rm -rf "$GODOT_TMP"
+	if [ $GODOT_STATUS -ne 0 ]; then
+		echo "Godot install failed" >&2
+		return $GODOT_STATUS
+	fi
+
+	# The project's dev scripts need Node 20+ and are run with pnpm
+	if ! which node &>/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 20 ]; then
+		install_node
+	fi
+	which pnpm &>/dev/null || npm install -g pnpm
+}
+
 ## Special function: setup on a new machine
 function install_setup {
 	install_update
