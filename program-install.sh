@@ -581,6 +581,13 @@ function install_python {
 		fi
 	fi
 
+	# Fallback 'python' -> python3 for platforms without python-is-python3 (e.g. macOS).
+	# ~/.local/bin is at the end of PATH, so any real python or active venv wins.
+	if ! command -v python &>/dev/null && command -v python3 &>/dev/null; then
+		mkdir -p ~/.local/bin
+		ln -sf "$(command -v python3)" ~/.local/bin/python
+	fi
+
 	curl -sSL https://install.python-poetry.org | python3 -
 	poetry completions bash >>~/.bash_completion
 	mkdir -p ~/.zfunc
