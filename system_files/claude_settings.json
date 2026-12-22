@@ -2,6 +2,12 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "vim": true,
-  "promptSuggestionEnabled": false
+  "promptSuggestionEnabled": false,
+  "agentPushNotifEnabled": true,
+  "switchModelsOnFlag": false
 }
