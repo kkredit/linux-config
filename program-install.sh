@@ -217,9 +217,9 @@ function install_utilities {
 	fi
 
 	if $MAC; then
-		brew install bat fd eza
+		brew install bat fd eza ffmpeg
 	else
-		sudo-pkg-mgr install -y bat fd-find eza
+		sudo-pkg-mgr install -y bat fd-find eza ffmpeg
 	fi
 }
 
@@ -568,7 +568,7 @@ function install_lein {
 
 function install_python {
 	if $MAC; then
-		brew install python pipx
+		brew install python pipx uv
 	else
 		# The system Python is externally managed (PEP 668), so Python tools
 		# come from apt or pipx
@@ -579,6 +579,8 @@ function install_python {
 		if ! grep -q 'virtualenvwrapper\.sh' ~/.profile; then
 			echo '[ -f /usr/share/virtualenvwrapper/virtualenvwrapper.sh ] && . /usr/share/virtualenvwrapper/virtualenvwrapper.sh' >>~/.profile
 		fi
+
+		curl -LsSf https://astral.sh/uv/install.sh | sh
 	fi
 
 	# Fallback 'python' -> python3 for platforms without python-is-python3 (e.g. macOS).
