@@ -64,8 +64,13 @@ alias md2html='grip --export'
 alias usage=ncdu
 alias whatsmyip='printf "$(curl -s ipecho.net/plain)\n"'
 alias wan-ip='whatsmyip'
-# shellcheck disable=SC2142
-alias lan-ip=$'hostname -I | awk \'{print $1}\''
+if $MAC; then
+	# shellcheck disable=SC2142
+	alias lan-ip=$'ipconfig getifaddr "$(route -n get default | awk \'/interface:/ {print $2}\')"'
+else
+	# shellcheck disable=SC2142
+	alias lan-ip=$'hostname -I | awk \'{print $1}\''
+fi
 # shellcheck disable=SC2142
 alias whatisthis='echo "This is $0 -$-" #'
 alias sai='sudo apt-get install'
