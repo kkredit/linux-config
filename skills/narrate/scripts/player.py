@@ -50,8 +50,11 @@ html { scroll-padding-top: 10rem; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--ui); line-height: 1.5; }
 .wrap { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
 header.top { padding: 2rem 0 1rem; }
-.back { display: inline-block; margin-bottom: 1rem; padding: .3rem .75rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--accent); font-size: .85rem; font-weight: 500; text-decoration: none; }
-.back:hover { border-color: var(--accent); }
+.back, .pill { display: inline-block; margin-bottom: 1rem; padding: .3rem .75rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--accent); font-size: .85rem; font-weight: 500; text-decoration: none; }
+.back:hover, .pill:hover { border-color: var(--accent); }
+.downloads { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.pill { margin-bottom: 0; }
+.pill[hidden] { display: none; }
 h1 { font-family: var(--read); font-weight: 600; font-size: 1.7rem; line-height: 1.2; margin: 0 0 .4rem; text-wrap: balance; }
 .meta { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .meta a { color: var(--accent); overflow-wrap: anywhere; }
@@ -141,7 +144,8 @@ h2.label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-trans
   <header class="top">
     <a class="back" href="../../">&larr; All recordings</a>
     <h1 id="title">Loading</h1>
-    <div class="meta"><span id="length"></span><a id="source" hidden></a><a id="full" hidden>Download whole recording (MP3)</a></div>
+    <div class="meta"><span id="length"></span><a id="source" hidden></a></div>
+    <div class="downloads"><a class="pill" id="full" hidden>&darr; Whole recording (MP3)</a><a class="pill" id="book" hidden title="For audiobook apps: chapters, remembered position">&darr; Audiobook (M4B)</a></div>
     <div class="job" id="job" hidden>
       <span id="jobtext"></span>
       <div class="bar"><span id="jobbar"></span></div>
@@ -306,6 +310,8 @@ function apply() {
   }
   $('full').hidden = !status.full;
   if (status.full) { $('full').href = status.full; $('full').download = slug + '.mp3'; }
+  $('book').hidden = !status.book;
+  if (status.book) { $('book').href = status.book; $('book').download = slug + '.m4b'; }
 
   const ready = status.parts.filter(p => p.ready);
   const seconds = ready.reduce((sum, p) => sum + p.duration, 0);

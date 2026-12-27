@@ -31,7 +31,7 @@ Articles are kept in `~/.local/share/narrate/<name>/`, or under `$NARRATE_HOME` 
    - Segments are spoken in order, start to finish.
    - The script is cut into parts at headings (a new part at every top-level heading, and otherwise at the first heading after about 800 words). Each part becomes `site/audio/NNN.mp3` and is playable as soon as its segments are done.
    - `site/status.json` records progress. The player page reads it every few seconds, shows the job as converting, lists which parts are ready, and moves on to the next part by itself when it is.
-   - When everything is spoken, `site/full.mp3` holds the whole recording with chapter marks. Pass a second argument to `synth.py` to copy it elsewhere.
+   - When everything is spoken, `site/full.mp3` holds the whole recording with chapter marks and `site/book.m4b` the same as an audiobook file. The player page has download buttons for both. Pass a second argument to `synth.py` to copy it elsewhere.
    - The player's Voice menu can also read the transcript with one of the browser's own voices, which works for parts that are not converted yet.
 6. Spoken segments are cached in `.tts-cache` in the article's directory and finished parts are kept, so a re-run only does what is missing or changed. The speech service throttles: expect anything from three times real time down to slower than real time, and expect some segments to fail on a long job. `synth.py` exits non-zero when any did; run it again until it reports the full recording. For a long job, wrap it in a loop that retries a few times with a pause between passes.
 

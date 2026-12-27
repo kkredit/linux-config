@@ -11,7 +11,8 @@ NAME is an article's short name under the narrate home directory (see paths.py),
 a script.json. Segments are spoken in order. The script is cut into parts at headings, and each part becomes
 SITE/audio/NNN.mp3 as soon as all of its segments are spoken, where SITE is the "site" directory
 next to the script. SITE/status.json tracks progress for the player page. When everything is
-done, SITE/full.mp3 holds the whole recording with chapter marks.
+done, SITE/full.mp3 holds the whole recording with chapter marks and SITE/book.m4b the same as an
+audiobook file.
 
 Script format:
 {
@@ -229,6 +230,19 @@ def build_full(script: dict, parts: list[dict], segments: list[dict], site: Path
     return offset, len(marks)
 
 
+def build_book(script: dict, site: Path):
+    """The whole recording as an M4B, which audiobook apps play with chapters and a remembered position."""
+    tmp = site / "book.tmp.m4b"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(site / "full.mp3"), "-map", "0:a", "-map_chapters", "0",
+         "-map_metadata", "0", "-c:a", "aac", "-b:a", "64k", "-ac", "1",
+         "-metadata", f"album={script.get('title') or 'Narrated article'}", "-metadata", "genre=Audiobook",
+         "-metadata", "media_type=2", "-movflags", "+faststart", str(tmp)],
+        check=True,
+    )
+    tmp.rename(site / "book.m4b")
+
+
 async def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
@@ -251,9 +265,17 @@ async def main():
 
     status_path = site / "status.json"
     try:
-        previous = {p["file"]: p for p in json.loads(status_path.read_text())["parts"]}
+        before = json.loads(status_path.read_text())
+        previous = {p["file"]: p for p in before["parts"]}
     except (OSError, ValueError, KeyError):
-        previous = {}
+        before, previous = {}, {}
+    # The audiobook takes minutes to encode for a long recording, so it is kept while nothing in it changed.
+    book = site / "book.m4b"
+    book_key = hashlib.sha256(
+        json.dumps([[p["key"] for p in parts], script.get("title"), script.get("author")]).encode()
+    ).hexdigest()[:16]
+    if before.get("book_key") != book_key:
+        book.unlink(missing_ok=True)
     wanted = {p["file"] for p in parts}
     for stale in list((site / "audio").glob("*.mp3")) + [site / "full.mp3"]:
         if stale.exists() and str(stale.relative_to(site)) not in wanted:
@@ -276,6 +298,8 @@ async def main():
             "total": len(segments),
             "failed": len(failed),
             "full": "full.mp3" if (site / "full.mp3").exists() else None,
+            "book": "book.m4b" if book.exists() else None,
+            "book_key": book_key,
             "parts": [
                 {
                     "name": p["name"], "major": p["major"], "file": p["file"], "key": p["key"], "ready": p["ready"],
@@ -326,6 +350,9 @@ async def main():
             state = "failed"
             sys.exit(f"{len(failed)} of {len(segments)} segments failed; run again to retry them.\nfirst error: {failed[0]}")
         total, marks = await asyncio.to_thread(build_full, script, parts, segments, site, cache)
+        if not book.exists():
+            write_status("running")
+            await asyncio.to_thread(build_book, script, site)
         state = "done"
         if len(sys.argv) == 3:
             shutil.copyfile(site / "full.mp3", sys.argv[2])

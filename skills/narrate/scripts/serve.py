@@ -87,6 +87,8 @@ li.empty { color: var(--muted); }
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".m4b": "audio/mp4"}
+
     def do_GET(self):
         if self.path.split("?")[0] == "/":
             return self.listing()
