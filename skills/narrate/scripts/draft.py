@@ -17,6 +17,7 @@ import re
 import sys
 from pathlib import Path
 
+from parts import write_script
 from paths import article_dir
 
 
@@ -60,11 +61,8 @@ def main():
         else:
             segments.append({"kind": "text", "text": plain(block.lstrip("> "))})
 
-    lines = ",\n".join("    " + json.dumps(s, ensure_ascii=False) for s in segments)
     head = {"title": meta.get("page title", ""), "author": "", "source": meta.get("source", "")}
-    out = "{\n" + "".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)},\n" for k, v in head.items())
-    out += '  "segments": [\n' + lines + "\n  ]\n}\n"
-    (outdir / "script.json").write_text(out)
+    write_script(outdir / "script.json", head, segments)
     todo = sum(s["text"].startswith("TODO") for s in segments)
     print(f"{outdir / 'script.json'}: {len(segments)} segments, {todo} TODO")
 

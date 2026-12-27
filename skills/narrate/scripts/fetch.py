@@ -18,10 +18,10 @@ import sys
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from paths import article_dir
-
 import httpx
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
+
+from paths import article_dir
 
 BLOCK_TAGS = {
     "address", "article", "aside", "blockquote", "details", "div", "dl", "fieldset",

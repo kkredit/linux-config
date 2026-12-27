@@ -104,7 +104,7 @@ def plan_parts(segments: list[dict], paths: list[Path]) -> list[dict]:
         opens = seg["kind"] in ("title", "heading") or bool(seg["chapter"])
         chapter_start = seg["major"] and words >= PART_WORDS_MIN
         if not parts or seg["part"] or chapter_start or (opens and words >= PART_WORDS) or words >= PART_WORDS_HARD:
-            parts.append({"name": None, "indexes": []})
+            parts.append({"name": None, "indexes": [], "major": seg["major"]})
             words = 0
         part = parts[-1]
         if part["name"] is None and opens:
@@ -124,14 +124,15 @@ def plan_parts(segments: list[dict], paths: list[Path]) -> list[dict]:
 
 
 async def speak(seg: dict, path: Path):
-    if path.exists() and path.stat().st_size > 0:
-        return
     for attempt in range(ATTEMPTS):
+        # Checked on every attempt: an identical segment elsewhere shares this file.
+        if path.exists() and path.stat().st_size > 0:
+            return
         try:
             tts = edge_tts.Communicate(
                 seg["text"], seg["voice"], rate=seg["rate"], pitch=seg["pitch"], volume=seg["volume"], proxy=PROXY
             )
-            tmp = path.with_suffix(".part")
+            tmp = path.with_suffix(f".{id(seg)}.part")
             await tts.save(str(tmp))
             tmp.rename(path)
             return
@@ -254,7 +255,7 @@ async def main():
     except (OSError, ValueError, KeyError):
         previous = {}
     wanted = {p["file"] for p in parts}
-    for stale in list((site / "audio").glob("*.mp3")) + [site / "audio.mp3", site / "full.mp3"]:
+    for stale in list((site / "audio").glob("*.mp3")) + [site / "full.mp3"]:
         if stale.exists() and str(stale.relative_to(site)) not in wanted:
             stale.unlink()
     for part in parts:
@@ -277,7 +278,7 @@ async def main():
             "full": "full.mp3" if (site / "full.mp3").exists() else None,
             "parts": [
                 {
-                    "name": p["name"], "file": p["file"], "key": p["key"], "ready": p["ready"],
+                    "name": p["name"], "major": p["major"], "file": p["file"], "key": p["key"], "ready": p["ready"],
                     "duration": p["duration"], "done": sum(done[i] for i in p["indexes"]),
                     "segments": [
                         {"kind": segments[i]["kind"], "text": segments[i]["text"],

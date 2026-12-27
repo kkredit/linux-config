@@ -20,6 +20,7 @@ PAGE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Narrated article</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128266;</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -75,12 +76,48 @@ select, button { font: inherit; color: var(--ink); background: var(--paper); bor
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .5; }
 select:focus-visible, button:focus-visible, .seg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layout { display: flex; flex-direction: column; }
+.sidehead { display: flex; align-items: center; justify-content: space-between; margin-top: 2rem; }
+.sidehead h2.label { margin: 0; }
+#navtop { font-size: .76rem; padding: .15rem .5rem; }
+#top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 3; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
+#top[hidden] { display: none; }
+main { display: contents; }
+.intro { order: 1; width: 100%; }
+.player { order: 2; }
+.side { order: 3; width: 100%; max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+.reading { order: 4; width: 100%; }
 .parts { margin: 1rem 0 1.5rem; padding: 0; list-style: none; border-top: 1px solid var(--rule); max-height: 22rem; overflow-y: auto; }
-.parts li { border-bottom: 1px solid var(--rule); }
-.parts button { display: flex; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; padding: .45rem .25rem; background: none; border: 0; border-radius: 0; font-size: .95rem; }
-.parts button:hover:not(:disabled) { color: var(--accent); }
-.parts .when { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.parts li.current button { color: var(--accent); font-weight: 600; }
+@media (min-width: 64rem) {
+  .layout { display: grid; grid-template-columns: 20rem minmax(0, 1fr); align-items: start; }
+  .intro { grid-column: 2; grid-row: 1; }
+  main { display: block; grid-column: 2; grid-row: 2; }
+  .side { grid-column: 1; grid-row: 1 / span 2; order: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; max-width: none; margin: 0; padding: 1.25rem 1rem 2rem; border-right: 1px solid var(--rule); background: var(--surface); }
+  .sidehead { position: sticky; top: 0; margin: -1.25rem -1rem 0; padding: 1.25rem 1rem .5rem; background: var(--surface); z-index: 1; }
+  .parts { max-height: none; overflow: visible; margin-bottom: 0; }
+}
+.parts > li { border-bottom: 1px solid var(--rule); }
+.parts .row { display: flex; align-items: center; gap: .5rem; }
+.parts .get { color: var(--accent); font-size: .8rem; white-space: nowrap; padding: 0 .25rem; text-decoration: none; }
+.parts.grouped > li:not(.major) { padding-left: .9rem; border-bottom: 0; }
+.parts.grouped > li.major { margin-top: .5rem; border-bottom: 0; border-top: 1px solid var(--rule); }
+.parts li.major > .row button { font-weight: 600; }
+.subs { list-style: none; margin: 0 0 .3rem; padding: 0 0 0 .9rem; border-left: 2px solid var(--rule); margin-left: .3rem; }
+.subs:empty { display: none; }
+.parts > li:has(.get:hover), .parts > li:has(.get:focus-visible) { background: var(--accent-wash); border-radius: 6px; }
+.parts > li:has(.get:hover) button, .parts > li:has(.get:focus-visible) button { color: var(--ink); }
+.subs button { display: block; width: 100%; text-align: left; padding: .12rem .25rem; background: none; border: 0; border-radius: 0; font-size: .76rem; line-height: 1.3; color: var(--muted); }
+.subs button:hover:not(:disabled), .subs li.current button { color: var(--accent); }
+.subs li.current button { font-weight: 600; }
+/* Within a chapter, a heading looks the same whether or not an audio file happens to start at it. */
+.parts.grouped .subs { margin-left: 0; border-left: 0; padding-left: 0; }
+.parts.grouped > li.major > .subs { padding-left: .9rem; }
+.parts.grouped > li:not(.major) > .row button { font-size: .76rem; color: var(--muted); padding: .12rem .25rem; }
+.parts.grouped > li:not(.major).current > .row button { color: var(--accent); }
+.parts .row button { display: flex; justify-content: space-between; gap: .75rem; flex: 1; min-width: 0; text-align: left; padding: .3rem .25rem; background: none; border: 0; border-radius: 0; font-size: .82rem; line-height: 1.3; }
+.parts .row button:hover:not(:disabled) { color: var(--accent); }
+.parts .when { color: var(--muted); font-size: .74rem; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.parts li.current > .row button { color: var(--accent); font-weight: 600; }
 h2.label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 2rem 0 0; }
 .transcript { display: flex; flex-direction: column; gap: .35rem; padding-bottom: 5rem; }
 .seg { font-family: var(--read); font-size: 1.1rem; line-height: 1.6; margin: 0; padding: .4rem .75rem; border-left: 3px solid transparent; border-radius: 0 6px 6px 0; }
@@ -95,17 +132,23 @@ h2.label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-trans
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="layout">
+<nav class="side" id="nav" aria-label="Parts">
+  <div class="sidehead"><h2 class="label">Parts</h2><button id="navtop" type="button">&uarr; Top</button></div>
+  <ol class="parts" id="parts"></ol>
+</nav>
+<div class="wrap intro">
   <header class="top">
     <a class="back" href="../../">&larr; All recordings</a>
     <h1 id="title">Loading</h1>
-    <div class="meta"><span id="length"></span><a id="source" hidden></a><a id="full" hidden>Whole recording as one MP3</a></div>
+    <div class="meta"><span id="length"></span><a id="source" hidden></a><a id="full" hidden>Download whole recording (MP3)</a></div>
     <div class="job" id="job" hidden>
       <span id="jobtext"></span>
       <div class="bar"><span id="jobbar"></span></div>
     </div>
   </header>
 </div>
+<main>
 <div class="player">
   <div class="wrap">
     <div id="playing">Nothing is ready to play yet</div>
@@ -114,7 +157,7 @@ h2.label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-trans
       <button id="toggle" type="button">Play</button>
       <span id="where"></span>
     </div>
-    <div id="note"></div>
+    <div id="note" role="status"></div>
     <div class="controls">
       <button id="prev" type="button">Previous part</button>
       <button id="back" type="button">Back 15 s</button>
@@ -132,12 +175,13 @@ h2.label { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-trans
     </div>
   </div>
 </div>
-<div class="wrap">
-  <h2 class="label">Parts</h2>
-  <ol class="parts" id="parts"></ol>
+<div class="wrap reading">
   <h2 class="label">Transcript (select a paragraph to play from there)</h2>
   <div class="transcript" id="transcript"></div>
 </div>
+</main>
+</div>
+<button id="top" type="button" hidden>&uarr; Top</button>
 <script>
 const $ = id => document.getElementById(id);
 const audio = $('audio'), speed = $('speed'), follow = $('follow');
@@ -168,6 +212,32 @@ const playable = part => part.ready || !!browser;
 // Sentence-sized pieces: some browsers cut off a long utterance.
 const chunksOf = text => text.split(/(?<=[.!?]["'\u201d\u2019)\]]*)\s+(?=[A-Z"\u201c(])/);
 
+const sidebar = matchMedia('(min-width: 64rem)');
+addEventListener('scroll', () => { $('top').hidden = scrollY < 400; }, { passive: true });
+const toTop = () => { scrollTo({ top: 0, behavior: 'smooth' }); $('nav').scrollTop = 0; };
+$('top').addEventListener('click', toTop);
+$('navtop').addEventListener('click', toTop);
+
+let marked = '';        // part and heading currently highlighted in the outline
+// Highlight the part, and the heading within it, that passage si of part pi falls under.
+function mark(pi, si = 0) {
+  if (!rows[pi]) return;
+  const under = rows[pi].subs.filter(s => s.si <= si).pop();
+  const key = pi + ':' + (under ? under.si : -1);
+  if (key === marked) return;
+  marked = key;
+  rows.forEach((row, n) => {
+    row.li.classList.toggle('current', n === pi);
+    row.subs.forEach(s => s.li.classList.toggle('current', s === under));
+  });
+  // Scroll only the outline: scrollIntoView would move the page as well.
+  const list = sidebar.matches ? $('nav') : $('parts');
+  const box = list.getBoundingClientRect(), at = (under ? under.li : rows[pi].row).getBoundingClientRect();
+  if (at.top < box.top || at.bottom > box.bottom) list.scrollTop += at.top - box.top - list.clientHeight / 3;
+}
+
+const slug = location.pathname.split('/').filter(Boolean).slice(-2, -1)[0] || 'recording';
+
 function build() {
   $('parts').textContent = '';
   $('transcript').textContent = '';
@@ -181,36 +251,61 @@ function build() {
     when.className = 'when';
     button.append(name, when);
     button.addEventListener('click', () => browser ? speakFrom(pi, 0, 0, true) : play(pi, 0));
-    li.append(button);
+    const get = document.createElement('a');
+    get.className = 'get';
+    get.textContent = '\u2193';
+    get.title = 'Download this part as MP3';
+    get.hidden = true;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.append(button, get);
+    const list = document.createElement('ol');
+    list.className = 'subs';
+    li.classList.toggle('major', !!part.major);
+    li.append(row, list);
     $('parts').append(li);
+    const go = si => {
+      const s = status.parts[pi];
+      if (browser) speakFrom(pi, si, 0, true);
+      else if (s.ready) play(pi, s.segments[si].start);
+    };
+    // The first heading names the part; the rest become its outline.
+    const subs = part.segments.map((seg, si) => ({ seg, si }))
+      .filter(x => x.seg.kind === 'heading' || x.seg.kind === 'title').slice(1)
+      .map(({ seg, si }) => {
+        const item = document.createElement('li');
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.textContent = seg.text;
+        jump.addEventListener('click', () => go(si));
+        item.append(jump);
+        list.append(item);
+        return { si, li: item, button: jump };
+      });
     const nodes = part.segments.map((seg, si) => {
       const p = document.createElement('p');
       p.className = 'seg ' + seg.kind;
       p.textContent = seg.text;
-      const go = () => {
-        const s = status.parts[pi];
-        if (browser) speakFrom(pi, si, 0, true);
-        else if (s.ready) play(pi, s.segments[si].start);
-      };
-      p.addEventListener('click', go);
-      p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      p.addEventListener('click', () => go(si));
+      p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(si); } });
       $('transcript').append(p);
       return p;
     });
-    return { li, button, when, nodes };
+    return { li, row, button, when, get, subs, nodes };
   });
+  $('parts').classList.toggle('grouped', status.parts.filter(p => p.major).length > 1);
 }
 
 function apply() {
   const next = status.parts.map(p => p.segments.length).join(',') + '|' + status.total;
-  if (next !== shape) { shape = next; current = -1; active = null; build(); }
+  if (next !== shape) { shape = next; current = -1; active = null; marked = ''; build(); }
   document.title = status.title;
   $('title').textContent = status.title;
   if (status.source && /^https?:/.test(status.source)) {
     $('source').hidden = false; $('source').href = status.source; $('source').textContent = status.source;
   }
   $('full').hidden = !status.full;
-  if (status.full) $('full').href = status.full;
+  if (status.full) { $('full').href = status.full; $('full').download = slug + '.mp3'; }
 
   const ready = status.parts.filter(p => p.ready);
   const seconds = ready.reduce((sum, p) => sum + p.duration, 0);
@@ -219,6 +314,13 @@ function apply() {
   status.parts.forEach((part, pi) => {
     const row = rows[pi];
     row.button.disabled = !playable(part);
+    row.subs.forEach(s => { s.button.disabled = !playable(part); });
+    row.get.hidden = !part.ready;
+    if (part.ready) {
+      row.get.href = part.file;
+      row.get.download = slug + '-' + String(pi + 1).padStart(3, '0') + '.mp3';
+      row.get.setAttribute('aria-label', 'Download ' + part.name + ' as MP3');
+    }
     row.when.textContent = part.ready ? clock(part.duration)
       : pi === firstPending && status.state === 'running' ? 'converting ' + part.done + '/' + part.segments.length
       : 'waiting';
@@ -260,7 +362,7 @@ function load(pi, t, autoplay) {
   const part = status.parts[pi];
   current = pi;
   waiting = false;
-  rows.forEach((row, n) => row.li.classList.toggle('current', n === pi));
+  mark(pi);
   $('playing').textContent = (pi + 1) + ' of ' + status.parts.length + ': ' + part.name;
   audio.src = part.file + '?' + part.key;
   audio.addEventListener('loadedmetadata', () => {
@@ -311,7 +413,9 @@ function segmentAt(part, t) {
 function tick() {
   if (current < 0 || browser) return;
   const part = status.parts[current], t = audio.currentTime;
-  setActive(audio.paused && t === 0 ? null : rows[current].nodes[segmentAt(part, t)], !audio.paused);
+  const si = segmentAt(part, t);
+  setActive(audio.paused && t === 0 ? null : rows[current].nodes[si], !audio.paused);
+  mark(current, si);
   remember(current, part.key, t);
 }
 
@@ -321,7 +425,7 @@ function showBrowser() {
   $('toggle').textContent = speaking ? 'Pause' : 'Play';
   $('where').textContent = 'Passage ' + (before + spot.seg + 1) + ' of ' + status.total + ', read by this browser';
   $('playing').textContent = (spot.part + 1) + ' of ' + status.parts.length + ': ' + part.name;
-  rows.forEach((row, n) => row.li.classList.toggle('current', n === spot.part));
+  mark(spot.part, spot.seg);
   buttons();
 }
 

@@ -41,6 +41,7 @@ LISTING = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="60">
 <title>Narrated articles</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128266;</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -162,6 +163,9 @@ class Handler(SimpleHTTPRequestHandler):
             outputfile.write(chunk)
             left -= len(chunk)
 
+    def log_request(self, code="-", size="-"):
+        """Open player pages poll every few seconds, so only errors are logged."""
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
@@ -170,7 +174,9 @@ class Handler(SimpleHTTPRequestHandler):
 def ours(port: int) -> bool | None:
     """True if this server answers on the port, False if something else does, None if nothing does."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=3) as reply:
+        # No proxy: a proxy from the environment would be asked to fetch its own localhost.
+        direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with direct.open(f"http://127.0.0.1:{port}/", timeout=3) as reply:
             return reply.headers.get("Server", "").startswith(SERVER_NAME)
     except urllib.error.HTTPError:
         return False
