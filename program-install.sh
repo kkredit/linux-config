@@ -217,9 +217,9 @@ function install_utilities {
 	fi
 
 	if $MAC; then
-		brew install bat fd eza ffmpeg
+		brew install bat fd eza ffmpeg poppler ocrmypdf
 	else
-		sudo-pkg-mgr install -y bat fd-find eza ffmpeg
+		sudo-pkg-mgr install -y bat fd-find eza ffmpeg poppler-utils ocrmypdf
 	fi
 }
 
