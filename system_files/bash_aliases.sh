@@ -30,7 +30,7 @@ if ! $MAC; then
 fi
 if which eza &>/dev/null; then
 	alias ls='eza -F'
-	alias ll='eza -alFh'
+	alias ll='eza -alhF'
 	alias cat='bat --plain'
 fi
 alias cpv='rsync -ah --info=progress2'
