@@ -13,6 +13,7 @@ sourceIfPresent /usr/local/etc/profile.d/autojump.sh
 sourceIfPresent /usr/share/autojump/autojump.sh
 sourceIfPresent /opt/homebrew/etc/profile.d/autojump.sh
 sourceIfPresent ~/.cargo/env
+sourceIfPresent ~/.elan/env
 
 # Nvm
 export NVM_DIR="$HOME/.nvm"

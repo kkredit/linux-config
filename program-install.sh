@@ -540,6 +540,13 @@ function install_haskell {
 	curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh
 }
 
+function install_lean {
+	# elan manages Lean toolchains and provides lean and lake
+	curl --proto '=https' --tlsv1.2 -sSf \
+		https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+		sh -s -- -y --default-toolchain stable
+}
+
 function install_rust {
 	# pkg-config + libssl-dev are needed by many cargo crates (openssl-sys, etc.)
 	sudo-pkg-mgr install -y build-essential pkg-config libssl-dev
